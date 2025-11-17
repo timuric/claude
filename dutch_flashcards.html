@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dutch Flashcards - Simone's Lessons</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .controls {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        label {
+            font-weight: 600;
+            color: #333;
+        }
+
+        select, input {
+            padding: 8px 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .stats {
+            margin-left: auto;
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .flashcards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .flashcard {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            min-height: 150px;
+        }
+
+        .flashcard:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        .flashcard.flipped .dutch {
+            display: none;
+        }
+
+        .flashcard:not(.flipped) .english {
+            display: none;
+        }
+
+        .dutch {
+            font-size: 1.4em;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .english {
+            font-size: 1.2em;
+            color: #555;
+            margin-bottom: 10px;
+        }
+
+        .type-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75em;
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .type-verb { background: #e3f2fd; color: #1976d2; }
+        .type-noun { background: #f3e5f5; color: #7b1fa2; }
+        .type-phrase { background: #fff3e0; color: #f57c00; }
+        .type-modal_verb { background: #e8f5e9; color: #388e3c; }
+        .type-vocabulary { background: #fce4ec; color: #c2185b; }
+        .type-greeting { background: #fff9c4; color: #f57f17; }
+
+        .pronunciation {
+            font-size: 0.9em;
+            color: #888;
+            font-style: italic;
+        }
+
+        .hint {
+            text-align: center;
+            color: white;
+            margin-top: 20px;
+            opacity: 0.8;
+        }
+
+        @media (max-width: 768px) {
+            .flashcards-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .stats {
+                margin-left: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🇳🇱 Dutch Flashcards</h1>
+            <p class="subtitle">From Simone Klink's Dutch Lessons</p>
+        </header>
+
+        <div class="controls">
+            <div class="filter-group">
+                <label for="typeFilter">Filter by type:</label>
+                <select id="typeFilter">
+                    <option value="all">All Types</option>
+                    <option value="verb">Verbs</option>
+                    <option value="noun">Nouns</option>
+                    <option value="phrase">Phrases</option>
+                    <option value="modal_verb">Modal Verbs</option>
+                    <option value="vocabulary">Vocabulary</option>
+                    <option value="greeting">Greetings</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label for="searchBox">Search:</label>
+                <input type="text" id="searchBox" placeholder="Type to search...">
+            </div>
+
+            <div class="stats">
+                <span id="cardCount">0</span> cards
+            </div>
+        </div>
+
+        <div class="flashcards-grid" id="flashcardsGrid">
+            <!-- Flashcards will be inserted here -->
+        </div>
+
+        <p class="hint">💡 Click any card to flip it and see the translation</p>
+    </div>
+
+    <script>
+        const flashcards = [{"dutch": "Hoe gaat het met jou? Het gaat goed (met mij)! Het gaat ok, en met jou…. ? Waarom ben je blij? (blij", "english": "happy_ Ik heb een verlening van mijn proeftijd", "type": "vocabulary", "source_email_id": "19a36e91ee630017", "source_date": "Thu, 30 Oct 2025 20:57:16 +0000", "source_subject": "De aantekeningen van vandaag"}, {"dutch": "Kloppen", "english": "to be correct/ to knock", "type": "verb", "source_email_id": "19a36e91ee630017", "source_date": "Thu, 30 Oct 2025 20:57:16 +0000", "source_subject": "De aantekeningen van vandaag"}, {"dutch": "De aambei", "english": "hemaroid", "type": "noun", "source_email_id": "19a36e91ee630017", "source_date": "Thu, 30 Oct 2025 20:57:16 +0000", "source_subject": "De aantekeningen van vandaag"}, {"dutch": "De boodschap", "english": "de boodschappen", "type": "noun", "source_email_id": "19a36e91ee630017", "source_date": "Thu, 30 Oct 2025 20:57:16 +0000", "source_subject": "De aantekeningen van vandaag"}, {"dutch": "De paprika", "english": "de paprika", "type": "noun", "source_email_id": "19a36e91ee630017", "source_date": "Thu, 30 Oct 2025 20:57:16 +0000", "source_subject": "De aantekeningen van vandaag"}, {"dutch": "De tomaat", "english": "de tomaten", "type": "noun", "source_email_id": "19a36e91ee630017", "source_date": "Thu, 30 Oct 2025 20:57:16 +0000", "source_subject": "De aantekeningen van vandaag"}, {"dutch": "De buitenlander", "english": "de buitenlanders", "type": "noun", "source_email_id": "19a36e91ee630017", "source_date": "Thu, 30 Oct 2025 20:57:16 +0000", "source_subject": "De aantekeningen van vandaag"}, {"dutch": "Het spekje", "english": "de spekjes", "type": "noun", "source_email_id": "19a36e91ee630017", "source_date": "Thu, 30 Oct 2025 20:57:16 +0000", "source_subject": "De aantekeningen van vandaag"}, {"dutch": "Het boontje", "english": "de boontjes", "type": "noun", "source_email_id": "19a36e91ee630017", "source_date": "Thu, 30 Oct 2025 20:57:16 +0000", "source_subject": "De aantekeningen van vandaag"}, {"dutch": "Een komkommer", "english": "komkommers", "type": "noun", "source_email_id": "19a36e91ee630017", "source_date": "Thu, 30 Oct 2025 20:57:16 +0000", "source_subject": "De aantekeningen van vandaag"}, {"dutch": "Les", "english": "de les", "type": "vocabulary", "source_email_id": "19a36e91ee630017", "source_date": "Thu, 30 Oct 2025 20:57:16 +0000", "source_subject": "De aantekeningen van vandaag"}, {"dutch": "Idee", "english": "het idee", "type": "vocabulary", "source_email_id": "19a36e91ee630017", "source_date": "Thu, 30 Oct 2025 20:57:16 +0000", "source_subject": "De aantekeningen van vandaag"}, {"dutch": "Weer", "english": "het weer", "type": "vocabulary", "source_email_id": "19a36e91ee630017", "source_date": "Thu, 30 Oct 2025 20:57:16 +0000", "source_subject": "De aantekeningen van vandaag"}, {"dutch": "Heet", "english": "heten", "type": "vocabulary", "source_email_id": "19a36e91ee630017", "source_date": "Thu, 30 Oct 2025 20:57:16 +0000", "source_subject": "De aantekeningen van vandaag"}, {"dutch": "Geef", "english": "geven", "type": "vocabulary", "source_email_id": "19a36e91ee630017", "source_date": "Thu, 30 Oct 2025 20:57:16 +0000", "source_subject": "De aantekeningen van vandaag"}, {"dutch": "Neem", "english": "nemen", "type": "vocabulary", "source_email_id": "19a36e91ee630017", "source_date": "Thu, 30 Oct 2025 20:57:16 +0000", "source_subject": "De aantekeningen van vandaag"}, {"dutch": "Deze", "english": "this", "type": "vocabulary", "source_email_id": "19a36e91ee630017", "source_date": "Thu, 30 Oct 2025 20:57:16 +0000", "source_subject": "De aantekeningen van vandaag"}, {"dutch": "Cd", "english": "de cd", "type": "vocabulary", "source_email_id": "19a36e91ee630017", "source_date": "Thu, 30 Oct 2025 20:57:16 +0000", "source_subject": "De aantekeningen van vandaag"}, {"dutch": "Ui", "english": "uien", "type": "vocabulary", "source_email_id": "19a36e91ee630017", "source_date": "Thu, 30 Oct 2025 20:57:16 +0000", "source_subject": "De aantekeningen van vandaag"}, {"dutch": "Heb je zin om … te + infinitief?", "type": "phrase", "source_email_id": "19a36e91ee630017", "source_date": "Thu, 30 Oct 2025 20:57:16 +0000", "source_subject": "De aantekeningen van vandaag"}, {"dutch": "Heb je zin om vanavond naar de bioscoop te gaan?", "type": "phrase", "source_email_id": "19a36e91ee630017", "source_date": "Thu, 30 Oct 2025 20:57:16 +0000", "source_subject": "De aantekeningen van vandaag"}, {"dutch": "Zullen we vanavond naar de bioscoop gaan?", "type": "phrase", "source_email_id": "19a36e91ee630017", "source_date": "Thu, 30 Oct 2025 20:57:16 +0000", "source_subject": "De aantekeningen van vandaag"}, {"dutch": "Zullen we maandag om 11 uur naar de Nederlandse cursus gaan?", "type": "phrase", "source_email_id": "19a36e91ee630017", "source_date": "Thu, 30 Oct 2025 20:57:16 +0000", "source_subject": "De aantekeningen van vandaag"}, {"dutch": "Zullen we pauze nemen! Goed idee! De aambei – hemaroid?", "type": "phrase", "source_email_id": "19a36e91ee630017", "source_date": "Thu, 30 Oct 2025 20:57:16 +0000", "source_subject": "De aantekeningen van vandaag"}, {"dutch": "Ga je mee vanavond naar de bioscoop?", "type": "phrase", "source_email_id": "19a36e91ee630017", "source_date": "Thu, 30 Oct 2025 20:57:16 +0000", "source_subject": "De aantekeningen van vandaag"}, {"dutch": "Hoe gaat het met jou?", "type": "greeting", "source_email_id": "19a36e91ee630017", "source_date": "Thu, 30 Oct 2025 20:57:16 +0000", "source_subject": "De aantekeningen van vandaag"}, {"dutch": "Wat vind je van … dag, om … (uur)?", "type": "phrase", "source_email_id": "19a36e91ee630017", "source_date": "Thu, 30 Oct 2025 20:57:16 +0000", "source_subject": "De aantekeningen van vandaag"}, {"dutch": "Mogen", "english": "to be allowed to / may", "type": "modal_verb", "source_email_id": "19a7f1fe29fc2d6d", "source_date": "Thu, 13 Nov 2025 21:29:45 +0000", "source_subject": "De aantekeningen van vandaag"}, {"dutch": "Willen", "english": "to want", "type": "modal_verb", "source_email_id": "19a7f1fe29fc2d6d", "source_date": "Thu, 13 Nov 2025 21:29:45 +0000", "source_subject": "De aantekeningen van vandaag"}, {"dutch": "Moeten", "english": "must / have to", "type": "modal_verb", "source_email_id": "19a7f1fe29fc2d6d", "source_date": "Thu, 13 Nov 2025 21:29:45 +0000", "source_subject": "De aantekeningen van vandaag"}, {"dutch": "Kunnen", "english": "can / to be able to", "type": "modal_verb", "source_email_id": "19a7f1fe29fc2d6d", "source_date": "Thu, 13 Nov 2025 21:29:45 +0000", "source_subject": "De aantekeningen van vandaag"}, {"dutch": "Zullen", "english": "shall / will", "type": "modal_verb", "source_email_id": "19a7f1fe29fc2d6d", "source_date": "Thu, 13 Nov 2025 21:29:45 +0000", "source_subject": "De aantekeningen van vandaag"}, {"dutch": "After all", "english": "toch Ik ga toch naar (de) Appie", "type": "vocabulary", "source_email_id": "19a7f1fe29fc2d6d", "source_date": "Thu, 13 Nov 2025 21:29:45 +0000", "source_subject": "De aantekeningen van vandaag"}, {"dutch": "De etalage", "english": "shop window", "type": "noun", "source_email_id": "19a7f1fe29fc2d6d", "source_date": "Thu, 13 Nov 2025 21:29:45 +0000", "source_subject": "De aantekeningen van vandaag"}, {"dutch": "Mussel", "english": "de mossel", "type": "vocabulary", "source_email_id": "19a7f1fe29fc2d6d", "source_date": "Thu, 13 Nov 2025 21:29:45 +0000", "source_subject": "De aantekeningen van vandaag"}, {"dutch": "Even", "english": "a moment", "type": "vocabulary", "source_email_id": "19a7f1fe29fc2d6d", "source_date": "Thu, 13 Nov 2025 21:29:45 +0000", "source_subject": "De aantekeningen van vandaag"}, {"dutch": "Zullen we in het weekend samen eten?", "type": "phrase", "source_email_id": "19a7f1fe29fc2d6d", "source_date": "Thu, 13 Nov 2025 21:29:45 +0000", "source_subject": "De aantekeningen van vandaag"}, {"dutch": "Zullen we een pauze nemen?", "type": "phrase", "source_email_id": "19a7f1fe29fc2d6d", "source_date": "Thu, 13 Nov 2025 21:29:45 +0000", "source_subject": "De aantekeningen van vandaag"}, {"dutch": "Zullen we …. ?", "type": "phrase", "source_email_id": "19a7f1fe29fc2d6d", "source_date": "Thu, 13 Nov 2025 21:29:45 +0000", "source_subject": "De aantekeningen van vandaag"}, {"dutch": "Zal ik morgen om half negen komen?", "type": "phrase", "source_email_id": "19a7f1fe29fc2d6d", "source_date": "Thu, 13 Nov 2025 21:29:45 +0000", "source_subject": "De aantekeningen van vandaag"}, {"dutch": "Zal ik …. ?", "type": "phrase", "source_email_id": "19a7f1fe29fc2d6d", "source_date": "Thu, 13 Nov 2025 21:29:45 +0000", "source_subject": "De aantekeningen van vandaag"}, {"dutch": "Wat vind je van de cappuccino?", "type": "phrase", "source_email_id": "19a7f1fe29fc2d6d", "source_date": "Thu, 13 Nov 2025 21:29:45 +0000", "source_subject": "De aantekeningen van vandaag"}, {"dutch": "Roddelen", "english": "to gossip", "type": "verb", "source_email_id": "19a27a86c3afc4cd", "source_date": "Mon, 27 Oct 2025 21:52:16 +0000", "source_subject": "De aantekeningen van vandaag. (tot de pauze, toen de internetproblemen begonnen)"}, {"dutch": "Kletsen", "english": "to chat", "type": "verb", "source_email_id": "19a27a86c3afc4cd", "source_date": "Mon, 27 Oct 2025 21:52:16 +0000", "source_subject": "De aantekeningen van vandaag. (tot de pauze, toen de internetproblemen begonnen)"}, {"dutch": "Ouwehoeren", "english": "to chat", "type": "verb", "source_email_id": "19a27a86c3afc4cd", "source_date": "Mon, 27 Oct 2025 21:52:16 +0000", "source_subject": "De aantekeningen van vandaag. (tot de pauze, toen de internetproblemen begonnen)"}, {"dutch": "Heb je zin om TMPO – te + infinitive?", "type": "phrase", "source_email_id": "19a27a86c3afc4cd", "source_date": "Mon, 27 Oct 2025 21:52:16 +0000", "source_subject": "De aantekeningen van vandaag. (tot de pauze, toen de internetproblemen begonnen)"}, {"dutch": "Heb je zin om een huisje te kopen?", "type": "phrase", "source_email_id": "19a27a86c3afc4cd", "source_date": "Mon, 27 Oct 2025 21:52:16 +0000", "source_subject": "De aantekeningen van vandaag. (tot de pauze, toen de internetproblemen begonnen)"}, {"dutch": "Heb je zin om te slapen?", "type": "phrase", "source_email_id": "19a27a86c3afc4cd", "source_date": "Mon, 27 Oct 2025 21:52:16 +0000", "source_subject": "De aantekeningen van vandaag. (tot de pauze, toen de internetproblemen begonnen)"}, {"dutch": "Heb je zin om zaterdag naar de bioscoop te gaan?", "type": "phrase", "source_email_id": "19a27a86c3afc4cd", "source_date": "Mon, 27 Oct 2025 21:52:16 +0000", "source_subject": "De aantekeningen van vandaag. (tot de pauze, toen de internetproblemen begonnen)"}, {"dutch": "Heb je zin om vrijdag met mijn broer in Diemen een taart(je)/gebakje te eten?", "type": "phrase", "source_email_id": "19a27a86c3afc4cd", "source_date": "Mon, 27 Oct 2025 21:52:16 +0000", "source_subject": "De aantekeningen van vandaag. (tot de pauze, toen de internetproblemen begonnen)"}, {"dutch": "Heb je zin om naar het park te wandelen/gaan?", "type": "phrase", "source_email_id": "19a27a86c3afc4cd", "source_date": "Mon, 27 Oct 2025 21:52:16 +0000", "source_subject": "De aantekeningen van vandaag. (tot de pauze, toen de internetproblemen begonnen)"}, {"dutch": "Heb je zin om pauze te nemen?", "type": "phrase", "source_email_id": "19a27a86c3afc4cd", "source_date": "Mon, 27 Oct 2025 21:52:16 +0000", "source_subject": "De aantekeningen van vandaag. (tot de pauze, toen de internetproblemen begonnen)"}, {"dutch": "Heb je zin om zaterdag met mij en mijn vrienden naar een feestje te gaan?", "type": "phrase", "source_email_id": "19a27a86c3afc4cd", "source_date": "Mon, 27 Oct 2025 21:52:16 +0000", "source_subject": "De aantekeningen van vandaag. (tot de pauze, toen de internetproblemen begonnen)"}, {"dutch": "Heb je zin om niets te doen?", "type": "phrase", "source_email_id": "19a27a86c3afc4cd", "source_date": "Mon, 27 Oct 2025 21:52:16 +0000", "source_subject": "De aantekeningen van vandaag. (tot de pauze, toen de internetproblemen begonnen)"}, {"dutch": "Zullen we een paar dagen naar Parijs gaan?", "type": "phrase", "source_email_id": "19a27a86c3afc4cd", "source_date": "Mon, 27 Oct 2025 21:52:16 +0000", "source_subject": "De aantekeningen van vandaag. (tot de pauze, toen de internetproblemen begonnen)"}, {"dutch": "Zullen we hier iets drinken?", "type": "phrase", "source_email_id": "19a27a86c3afc4cd", "source_date": "Mon, 27 Oct 2025 21:52:16 +0000", "source_subject": "De aantekeningen van vandaag. (tot de pauze, toen de internetproblemen begonnen)"}, {"dutch": "Zullen we in de kantine kijken?", "type": "phrase", "source_email_id": "19a27a86c3afc4cd", "source_date": "Mon, 27 Oct 2025 21:52:16 +0000", "source_subject": "De aantekeningen van vandaag. (tot de pauze, toen de internetproblemen begonnen)"}, {"dutch": "Zullen we de ober roepen?", "type": "phrase", "source_email_id": "19a27a86c3afc4cd", "source_date": "Mon, 27 Oct 2025 21:52:16 +0000", "source_subject": "De aantekeningen van vandaag. (tot de pauze, toen de internetproblemen begonnen)"}, {"dutch": "Zullen we een afspraak maken?", "type": "phrase", "source_email_id": "19a27a86c3afc4cd", "source_date": "Mon, 27 Oct 2025 21:52:16 +0000", "source_subject": "De aantekeningen van vandaag. (tot de pauze, toen de internetproblemen begonnen)"}, {"dutch": "Zullen we een boek geven?", "type": "phrase", "source_email_id": "19a27a86c3afc4cd", "source_date": "Mon, 27 Oct 2025 21:52:16 +0000", "source_subject": "De aantekeningen van vandaag. (tot de pauze, toen de internetproblemen begonnen)"}, {"dutch": "Zullen we ervandoor (gaan)?", "type": "phrase", "source_email_id": "19a27a86c3afc4cd", "source_date": "Mon, 27 Oct 2025 21:52:16 +0000", "source_subject": "De aantekeningen van vandaag. (tot de pauze, toen de internetproblemen begonnen)"}, {"dutch": "Zullen we Nederlands spreken?", "type": "phrase", "source_email_id": "19a27a86c3afc4cd", "source_date": "Mon, 27 Oct 2025 21:52:16 +0000", "source_subject": "De aantekeningen van vandaag. (tot de pauze, toen de internetproblemen begonnen)"}, {"dutch": "Zullen we een (telefoon)oplader zoeken?", "type": "phrase", "source_email_id": "19a27a86c3afc4cd", "source_date": "Mon, 27 Oct 2025 21:52:16 +0000", "source_subject": "De aantekeningen van vandaag. (tot de pauze, toen de internetproblemen begonnen)"}, {"dutch": "Zullen we naar Amsterdam gaan om (naar het) vuurwerk te kijken?", "type": "phrase", "source_email_id": "19a27a86c3afc4cd", "source_date": "Mon, 27 Oct 2025 21:52:16 +0000", "source_subject": "De aantekeningen van vandaag. (tot de pauze, toen de internetproblemen begonnen)"}, {"dutch": "Zullen we voetballen?", "type": "phrase", "source_email_id": "19a27a86c3afc4cd", "source_date": "Mon, 27 Oct 2025 21:52:16 +0000", "source_subject": "De aantekeningen van vandaag. (tot de pauze, toen de internetproblemen begonnen)"}, {"dutch": "Zullen we bordspellen/computerspelletjes spelen?", "type": "phrase", "source_email_id": "19a27a86c3afc4cd", "source_date": "Mon, 27 Oct 2025 21:52:16 +0000", "source_subject": "De aantekeningen van vandaag. (tot de pauze, toen de internetproblemen begonnen)"}, {"dutch": "Zullen we iets eten?", "type": "phrase", "source_email_id": "19a27a86c3afc4cd", "source_date": "Mon, 27 Oct 2025 21:52:16 +0000", "source_subject": "De aantekeningen van vandaag. (tot de pauze, toen de internetproblemen begonnen)"}, {"dutch": "Zullen we een stukje wandelen?", "type": "phrase", "source_email_id": "19a27a86c3afc4cd", "source_date": "Mon, 27 Oct 2025 21:52:16 +0000", "source_subject": "De aantekeningen van vandaag. (tot de pauze, toen de internetproblemen begonnen)"}, {"dutch": "Zullen we gamen?", "type": "phrase", "source_email_id": "19a27a86c3afc4cd", "source_date": "Mon, 27 Oct 2025 21:52:16 +0000", "source_subject": "De aantekeningen van vandaag. (tot de pauze, toen de internetproblemen begonnen)"}, {"dutch": "Zullen we heel veel sigaretten roken?", "type": "phrase", "source_email_id": "19a27a86c3afc4cd", "source_date": "Mon, 27 Oct 2025 21:52:16 +0000", "source_subject": "De aantekeningen van vandaag. (tot de pauze, toen de internetproblemen begonnen)"}, {"dutch": "Zullen we naar de bioscoop gaan?", "type": "phrase", "source_email_id": "19a27a86c3afc4cd", "source_date": "Mon, 27 Oct 2025 21:52:16 +0000", "source_subject": "De aantekeningen van vandaag. (tot de pauze, toen de internetproblemen begonnen)"}, {"dutch": "Zullen we de politie bellen?", "type": "phrase", "source_email_id": "19a27a86c3afc4cd", "source_date": "Mon, 27 Oct 2025 21:52:16 +0000", "source_subject": "De aantekeningen van vandaag. (tot de pauze, toen de internetproblemen begonnen)"}, {"dutch": "Zullen we het/de afspraak tot morgen uitstellen?", "type": "phrase", "source_email_id": "19a27a86c3afc4cd", "source_date": "Mon, 27 Oct 2025 21:52:16 +0000", "source_subject": "De aantekeningen van vandaag. (tot de pauze, toen de internetproblemen begonnen)"}, {"dutch": "Zullen we daar (gaan) eten?", "type": "phrase", "source_email_id": "19a27a86c3afc4cd", "source_date": "Mon, 27 Oct 2025 21:52:16 +0000", "source_subject": "De aantekeningen van vandaag. (tot de pauze, toen de internetproblemen begonnen)"}, {"dutch": "Zal ik een paar dagen naar Parijs gaan?", "type": "phrase", "source_email_id": "19a27a86c3afc4cd", "source_date": "Mon, 27 Oct 2025 21:52:16 +0000", "source_subject": "De aantekeningen van vandaag. (tot de pauze, toen de internetproblemen begonnen)"}, {"dutch": "Zal ik in de kantine kijken?", "type": "phrase", "source_email_id": "19a27a86c3afc4cd", "source_date": "Mon, 27 Oct 2025 21:52:16 +0000", "source_subject": "De aantekeningen van vandaag. (tot de pauze, toen de internetproblemen begonnen)"}, {"dutch": "Zal ik de ober roepen?", "type": "phrase", "source_email_id": "19a27a86c3afc4cd", "source_date": "Mon, 27 Oct 2025 21:52:16 +0000", "source_subject": "De aantekeningen van vandaag. (tot de pauze, toen de internetproblemen begonnen)"}, {"dutch": "Zal ik mijn naam spellen?", "type": "phrase", "source_email_id": "19a27a86c3afc4cd", "source_date": "Mon, 27 Oct 2025 21:52:16 +0000", "source_subject": "De aantekeningen van vandaag. (tot de pauze, toen de internetproblemen begonnen)"}, {"dutch": "Zal ik spaghetti maken?", "type": "phrase", "source_email_id": "19a27a86c3afc4cd", "source_date": "Mon, 27 Oct 2025 21:52:16 +0000", "source_subject": "De aantekeningen van vandaag. (tot de pauze, toen de internetproblemen begonnen)"}, {"dutch": "Zal ik (haar) een boek geven?", "type": "phrase", "source_email_id": "19a27a86c3afc4cd", "source_date": "Mon, 27 Oct 2025 21:52:16 +0000", "source_subject": "De aantekeningen van vandaag. (tot de pauze, toen de internetproblemen begonnen)"}, {"dutch": "Zal ik jou mijn/een oplader geven?", "type": "phrase", "source_email_id": "19a27a86c3afc4cd", "source_date": "Mon, 27 Oct 2025 21:52:16 +0000", "source_subject": "De aantekeningen van vandaag. (tot de pauze, toen de internetproblemen begonnen)"}, {"dutch": "Zal ik ervandoor (gaan)?", "type": "phrase", "source_email_id": "19a27a86c3afc4cd", "source_date": "Mon, 27 Oct 2025 21:52:16 +0000", "source_subject": "De aantekeningen van vandaag. (tot de pauze, toen de internetproblemen begonnen)"}, {"dutch": "Zal ik een afspraak met de huisarts maken?", "type": "phrase", "source_email_id": "19a27a86c3afc4cd", "source_date": "Mon, 27 Oct 2025 21:52:16 +0000", "source_subject": "De aantekeningen van vandaag. (tot de pauze, toen de internetproblemen begonnen)"}, {"dutch": "Zal ik je/jou een paracetamolletje geven?", "type": "phrase", "source_email_id": "19a27a86c3afc4cd", "source_date": "Mon, 27 Oct 2025 21:52:16 +0000", "source_subject": "De aantekeningen van vandaag. (tot de pauze, toen de internetproblemen begonnen)"}, {"dutch": "Zal ik je helpen?", "type": "phrase", "source_email_id": "19a27a86c3afc4cd", "source_date": "Mon, 27 Oct 2025 21:52:16 +0000", "source_subject": "De aantekeningen van vandaag. (tot de pauze, toen de internetproblemen begonnen)"}, {"dutch": "Ga je mee naar… ?", "type": "phrase", "source_email_id": "19a27a86c3afc4cd", "source_date": "Mon, 27 Oct 2025 21:52:16 +0000", "source_subject": "De aantekeningen van vandaag. (tot de pauze, toen de internetproblemen begonnen)"}, {"dutch": "Hoe gaat het (met jou/jullie)?", "type": "greeting", "source_email_id": "19a27a86c3afc4cd", "source_date": "Mon, 27 Oct 2025 21:52:16 +0000", "source_subject": "De aantekeningen van vandaag. (tot de pauze, toen de internetproblemen begonnen)"}, {"dutch": "Meevallen", "english": "it's better than I expected Het valt mee = it's not as bad as I expected", "type": "vocabulary", "source_email_id": "19a6f930237a9a7b", "source_date": "Mon, 10 Nov 2025 21:01:33 +0000", "source_subject": "De echte aantekeningen van vandaag (de vorige vandaag waren van donderdag)"}, {"dutch": "De fooi", "english": "the tip", "type": "noun", "source_email_id": "19a6f930237a9a7b", "source_date": "Mon, 10 Nov 2025 21:01:33 +0000", "source_subject": "De echte aantekeningen van vandaag (de vorige vandaag waren van donderdag)"}, {"dutch": "Het voorgerecht", "english": "starter", "type": "noun", "source_email_id": "19a6f930237a9a7b", "source_date": "Mon, 10 Nov 2025 21:01:33 +0000", "source_subject": "De echte aantekeningen van vandaag (de vorige vandaag waren van donderdag)"}, {"dutch": "Het hoofdgerecht", "english": "main course", "type": "noun", "source_email_id": "19a6f930237a9a7b", "source_date": "Mon, 10 Nov 2025 21:01:33 +0000", "source_subject": "De echte aantekeningen van vandaag (de vorige vandaag waren van donderdag)"}, {"dutch": "Het nagerecht", "english": "dessert", "type": "noun", "source_email_id": "19a6f930237a9a7b", "source_date": "Mon, 10 Nov 2025 21:01:33 +0000", "source_subject": "De echte aantekeningen van vandaag (de vorige vandaag waren van donderdag)"}, {"dutch": "Het bijgerecht", "english": "side dish", "type": "noun", "source_email_id": "19a6f930237a9a7b", "source_date": "Mon, 10 Nov 2025 21:01:33 +0000", "source_subject": "De echte aantekeningen van vandaag (de vorige vandaag waren van donderdag)"}, {"dutch": "De dagschotel", "english": "daily special", "type": "noun", "source_email_id": "19a6f930237a9a7b", "source_date": "Mon, 10 Nov 2025 21:01:33 +0000", "source_subject": "De echte aantekeningen van vandaag (de vorige vandaag waren van donderdag)"}, {"dutch": "De vis", "english": "fish", "type": "noun", "source_email_id": "19a6f930237a9a7b", "source_date": "Mon, 10 Nov 2025 21:01:33 +0000", "source_subject": "De echte aantekeningen van vandaag (de vorige vandaag waren van donderdag)"}, {"dutch": "Gulpen", "english": "buurman", "type": "vocabulary", "source_email_id": "19a6f930237a9a7b", "source_date": "Mon, 10 Nov 2025 21:01:33 +0000", "source_subject": "De echte aantekeningen van vandaag (de vorige vandaag waren van donderdag)"}, {"dutch": "Vies", "english": "disgusting", "type": "vocabulary", "source_email_id": "19a6f930237a9a7b", "source_date": "Mon, 10 Nov 2025 21:01:33 +0000", "source_subject": "De echte aantekeningen van vandaag (de vorige vandaag waren van donderdag)"}];
+
+        const grid = document.getElementById('flashcardsGrid');
+        const typeFilter = document.getElementById('typeFilter');
+        const searchBox = document.getElementById('searchBox');
+        const cardCount = document.getElementById('cardCount');
+
+        function renderFlashcards(cards) {
+            grid.innerHTML = '';
+
+            cards.forEach((card, index) => {
+                const cardDiv = document.createElement('div');
+                cardDiv.className = 'flashcard';
+                cardDiv.dataset.index = index;
+
+                const typeBadge = document.createElement('div');
+                typeBadge.className = `type-badge type-${card.type}`;
+                typeBadge.textContent = card.type.replace('_', ' ');
+
+                const dutchDiv = document.createElement('div');
+                dutchDiv.className = 'dutch';
+                dutchDiv.textContent = card.dutch;
+
+                const englishDiv = document.createElement('div');
+                englishDiv.className = 'english';
+                englishDiv.textContent = card.english || '(phrase - practice speaking)';
+
+                cardDiv.appendChild(typeBadge);
+                cardDiv.appendChild(dutchDiv);
+                cardDiv.appendChild(englishDiv);
+
+                if (card.pronunciation) {
+                    const pronDiv = document.createElement('div');
+                    pronDiv.className = 'pronunciation';
+                    pronDiv.textContent = `Sounds like: ${card.pronunciation}`;
+                    cardDiv.appendChild(pronDiv);
+                }
+
+                cardDiv.addEventListener('click', () => {
+                    cardDiv.classList.toggle('flipped');
+                });
+
+                grid.appendChild(cardDiv);
+            });
+
+            cardCount.textContent = cards.length;
+        }
+
+        function filterCards() {
+            const type = typeFilter.value;
+            const search = searchBox.value.toLowerCase();
+
+            const filtered = flashcards.filter(card => {
+                const matchesType = type === 'all' || card.type === type;
+                const matchesSearch = !search ||
+                    card.dutch.toLowerCase().includes(search) ||
+                    (card.english && card.english.toLowerCase().includes(search));
+
+                return matchesType && matchesSearch;
+            });
+
+            renderFlashcards(filtered);
+        }
+
+        typeFilter.addEventListener('change', filterCards);
+        searchBox.addEventListener('input', filterCards);
+
+        // Initial render
+        renderFlashcards(flashcards);
+    </script>
+</body>
+</html>

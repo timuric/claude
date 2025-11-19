@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Packing Optimization</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .content {
+            display: grid;
+            grid-template-columns: 400px 1fr;
+            gap: 0;
+            min-height: 600px;
+        }
+
+        .controls {
+            background: #f8f9fa;
+            padding: 30px;
+            overflow-y: auto;
+            max-height: 800px;
+        }
+
+        .visualization {
+            padding: 30px;
+            background: #ffffff;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .section {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .section h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .input-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .input-row input {
+            width: 100%;
+        }
+
+        input[type="number"] {
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .box-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .box-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .remove-btn {
+            padding: 5px 15px;
+            background: #dc3545;
+            font-size: 14px;
+            width: auto;
+            margin: 0;
+        }
+
+        #canvas-container {
+            flex: 1;
+            background: #f0f0f0;
+            border-radius: 10px;
+            position: relative;
+            min-height: 500px;
+        }
+
+        #stats {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        #stats h4 {
+            color: #1976d2;
+            margin-bottom: 10px;
+        }
+
+        .stat-item {
+            padding: 8px 0;
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px solid #bbdefb;
+        }
+
+        .stat-item:last-child {
+            border-bottom: none;
+        }
+
+        .label-small {
+            font-size: 12px;
+            color: #666;
+            margin-top: 3px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎁 3D Packing Optimization</h1>
+            <p>Optimize your container packing with 3D visualization</p>
+        </div>
+
+        <div class="content">
+            <div class="controls">
+                <div class="section">
+                    <h3>Container Dimensions</h3>
+                    <div class="input-group">
+                        <label>Dimensions (W × H × D)</label>
+                        <div class="input-row">
+                            <div>
+                                <input type="number" id="container-width" value="100" min="1" step="1">
+                                <div class="label-small">Width</div>
+                            </div>
+                            <div>
+                                <input type="number" id="container-height" value="100" min="1" step="1">
+                                <div class="label-small">Height</div>
+                            </div>
+                            <div>
+                                <input type="number" id="container-depth" value="100" min="1" step="1">
+                                <div class="label-small">Depth</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>Max Weight</label>
+                        <input type="number" id="container-weight" value="1000" min="1" step="1">
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h3>Add Boxes</h3>
+                    <div class="input-group">
+                        <label>Box Dimensions (W × H × D)</label>
+                        <div class="input-row">
+                            <div>
+                                <input type="number" id="box-width" value="30" min="1" step="1">
+                                <div class="label-small">Width</div>
+                            </div>
+                            <div>
+                                <input type="number" id="box-height" value="30" min="1" step="1">
+                                <div class="label-small">Height</div>
+                            </div>
+                            <div>
+                                <input type="number" id="box-depth" value="30" min="1" step="1">
+                                <div class="label-small">Depth</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>Weight</label>
+                        <input type="number" id="box-weight" value="10" min="0.1" step="0.1">
+                    </div>
+                    <div class="input-group">
+                        <label>Quantity</label>
+                        <input type="number" id="box-quantity" value="1" min="1" step="1">
+                    </div>
+                    <button onclick="addBox()">Add Box</button>
+                </div>
+
+                <div class="section">
+                    <h3>Boxes to Pack (<span id="box-count">0</span>)</h3>
+                    <div id="box-list"></div>
+                </div>
+
+                <button onclick="runPacking()" style="background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);">
+                    🚀 Run Packing Optimization
+                </button>
+
+                <div id="stats" style="display: none;">
+                    <h4>Packing Results</h4>
+                    <div class="stat-item">
+                        <span>Packed Items:</span>
+                        <strong id="packed-count">0</strong>
+                    </div>
+                    <div class="stat-item">
+                        <span>Unpacked Items:</span>
+                        <strong id="unpacked-count">0</strong>
+                    </div>
+                    <div class="stat-item">
+                        <span>Volume Utilization:</span>
+                        <strong id="volume-util">0%</strong>
+                    </div>
+                    <div class="stat-item">
+                        <span>Weight Used:</span>
+                        <strong id="weight-used">0</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="visualization">
+                <div id="canvas-container"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+        // BP3D Algorithm Implementation
+        class Item {
+            constructor(name, width, height, depth, weight) {
+                this.name = name;
+                this.width = width;
+                this.height = height;
+                this.depth = depth;
+                this.weight = weight;
+                this.position = [0, 0, 0];
+                this.rotation_type = 0;
+                this.dimension = [width, height, depth];
+            }
+
+            getVolume() {
+                return this.width * this.height * this.depth;
+            }
+
+            getDimension() {
+                return this.dimension;
+            }
+        }
+
+        class Bin {
+            constructor(name, width, height, depth, max_weight) {
+                this.name = name;
+                this.width = width;
+                this.height = height;
+                this.depth = depth;
+                this.max_weight = max_weight;
+                this.items = [];
+                this.unfitted_items = [];
+            }
+
+            getVolume() {
+                return this.width * this.height * this.depth;
+            }
+
+            getTotalWeight() {
+                return this.items.reduce((sum, item) => sum + item.weight, 0);
+            }
+
+            putItem(item, pivot) {
+                let fit = false;
+                let valid_item_position = item.position;
+                item.position = pivot;
+
+                for (let i = 0; i < 6; i++) {
+                    item.rotation_type = i;
+                    let dimension = item.getDimension();
+
+                    if (this.width < pivot[0] + dimension[0] ||
+                        this.height < pivot[1] + dimension[1] ||
+                        this.depth < pivot[2] + dimension[2]) {
+                        continue;
+                    }
+
+                    fit = true;
+
+                    for (let current_item of this.items) {
+                        if (this.intersect(current_item, item)) {
+                            fit = false;
+                            break;
+                        }
+                    }
+
+                    if (fit) {
+                        if (this.getTotalWeight() + item.weight <= this.max_weight) {
+                            this.items.push(item);
+                        }
+                        return fit;
+                    }
+                }
+
+                if (!fit) {
+                    item.position = valid_item_position;
+                }
+
+                return fit;
+            }
+
+            intersect(item1, item2) {
+                let d1 = item1.getDimension();
+                let d2 = item2.getDimension();
+
+                return !(
+                    item1.position[0] >= item2.position[0] + d2[0] ||
+                    item1.position[0] + d1[0] <= item2.position[0] ||
+                    item1.position[1] >= item2.position[1] + d2[1] ||
+                    item1.position[1] + d1[1] <= item2.position[1] ||
+                    item1.position[2] >= item2.position[2] + d2[2] ||
+                    item1.position[2] + d1[2] <= item2.position[2]
+                );
+            }
+        }
+
+        class Packer {
+            constructor() {
+                this.bins = [];
+                this.items = [];
+                this.unfit_items = [];
+            }
+
+            addBin(bin) {
+                this.bins.push(bin);
+            }
+
+            addItem(item) {
+                this.items.push(item);
+            }
+
+            pack() {
+                this.bins.forEach(bin => {
+                    bin.items = [];
+                    bin.unfitted_items = [];
+                });
+
+                this.items.sort((a, b) => b.getVolume() - a.getVolume());
+
+                for (let bin of this.bins) {
+                    for (let item of this.items) {
+                        this.packToBin(bin, item);
+                    }
+
+                    if (bin.items.length > 0) {
+                        bin.items.forEach(item => {
+                            item.dimension = this.getDimensionAfterRotation(item);
+                        });
+                    }
+                }
+            }
+
+            packToBin(bin, item) {
+                let fitted = false;
+
+                if (bin.items.length === 0) {
+                    let response = bin.putItem(item, [0, 0, 0]);
+                    if (!response) {
+                        bin.unfitted_items.push(item);
+                    }
+                    return;
+                }
+
+                for (let axis = 0; axis < 3; axis++) {
+                    let items_in_bin = bin.items.slice();
+
+                    for (let ib of items_in_bin) {
+                        let pivot = [0, 0, 0];
+                        let w = ib.getDimension()[0];
+                        let h = ib.getDimension()[1];
+                        let d = ib.getDimension()[2];
+
+                        if (axis === 0) {
+                            pivot = [ib.position[0] + w, ib.position[1], ib.position[2]];
+                        } else if (axis === 1) {
+                            pivot = [ib.position[0], ib.position[1] + h, ib.position[2]];
+                        } else if (axis === 2) {
+                            pivot = [ib.position[0], ib.position[1], ib.position[2] + d];
+                        }
+
+                        if (bin.putItem(item, pivot)) {
+                            fitted = true;
+                            break;
+                        }
+                    }
+                    if (fitted) break;
+                }
+
+                if (!fitted) {
+                    bin.unfitted_items.push(item);
+                }
+            }
+
+            getDimensionAfterRotation(item) {
+                const rotations = [
+                    [item.width, item.height, item.depth],
+                    [item.width, item.depth, item.height],
+                    [item.height, item.width, item.depth],
+                    [item.height, item.depth, item.width],
+                    [item.depth, item.width, item.height],
+                    [item.depth, item.height, item.width]
+                ];
+                return rotations[item.rotation_type] || rotations[0];
+            }
+        }
+
+        // Application State
+        let boxes = [];
+        let scene, camera, renderer, controls;
+        let containerMesh;
+
+        // Initialize Three.js
+        function initThreeJS() {
+            const container = document.getElementById('canvas-container');
+            container.innerHTML = '';
+
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0xf0f0f0);
+
+            camera = new THREE.PerspectiveCamera(
+                75,
+                container.clientWidth / container.clientHeight,
+                0.1,
+                10000
+            );
+            camera.position.set(200, 200, 200);
+            camera.lookAt(0, 0, 0);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            container.appendChild(renderer.domElement);
+
+            // Lighting
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+            scene.add(ambientLight);
+
+            const directionalLight = new THREE.DirectionalLight(0xffffff, 0.6);
+            directionalLight.position.set(100, 100, 100);
+            scene.add(directionalLight);
+
+            // Grid
+            const gridHelper = new THREE.GridHelper(500, 50);
+            scene.add(gridHelper);
+
+            // Orbit controls (basic mouse control)
+            addOrbitControls();
+
+            animate();
+        }
+
+        function addOrbitControls() {
+            let isDragging = false;
+            let previousMousePosition = { x: 0, y: 0 };
+
+            renderer.domElement.addEventListener('mousedown', (e) => {
+                isDragging = true;
+            });
+
+            renderer.domElement.addEventListener('mousemove', (e) => {
+                if (isDragging) {
+                    const deltaX = e.offsetX - previousMousePosition.x;
+                    const deltaY = e.offsetY - previousMousePosition.y;
+
+                    const rotationSpeed = 0.005;
+
+                    camera.position.x = camera.position.x * Math.cos(deltaX * rotationSpeed)
+                                      + camera.position.z * Math.sin(deltaX * rotationSpeed);
+                    camera.position.z = camera.position.z * Math.cos(deltaX * rotationSpeed)
+                                      - camera.position.x * Math.sin(deltaX * rotationSpeed);
+
+                    camera.lookAt(0, 0, 0);
+                }
+
+                previousMousePosition = { x: e.offsetX, y: e.offsetY };
+            });
+
+            renderer.domElement.addEventListener('mouseup', () => {
+                isDragging = false;
+            });
+
+            renderer.domElement.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                const zoomSpeed = 0.1;
+                const direction = camera.position.clone().normalize();
+
+                if (e.deltaY < 0) {
+                    camera.position.sub(direction.multiplyScalar(zoomSpeed * 20));
+                } else {
+                    camera.position.add(direction.multiplyScalar(zoomSpeed * 20));
+                }
+            });
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            renderer.render(scene, camera);
+        }
+
+        function addBox() {
+            const width = parseFloat(document.getElementById('box-width').value);
+            const height = parseFloat(document.getElementById('box-height').value);
+            const depth = parseFloat(document.getElementById('box-depth').value);
+            const weight = parseFloat(document.getElementById('box-weight').value);
+            const quantity = parseInt(document.getElementById('box-quantity').value);
+
+            for (let i = 0; i < quantity; i++) {
+                boxes.push({
+                    width,
+                    height,
+                    depth,
+                    weight,
+                    id: Date.now() + i
+                });
+            }
+
+            updateBoxList();
+        }
+
+        function removeBox(id) {
+            boxes = boxes.filter(box => box.id !== id);
+            updateBoxList();
+        }
+
+        function updateBoxList() {
+            const boxList = document.getElementById('box-list');
+            const boxCount = document.getElementById('box-count');
+
+            boxCount.textContent = boxes.length;
+
+            if (boxes.length === 0) {
+                boxList.innerHTML = '<p style="color: #999; text-align: center;">No boxes added</p>';
+                return;
+            }
+
+            boxList.innerHTML = boxes.map(box => `
+                <div class="box-item">
+                    <div class="box-item-header">
+                        <strong>Box #${box.id}</strong>
+                        <button class="remove-btn" onclick="removeBox(${box.id})">Remove</button>
+                    </div>
+                    <div style="font-size: 14px; color: #666;">
+                        ${box.width} × ${box.height} × ${box.depth} | ${box.weight}kg
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function runPacking() {
+            if (boxes.length === 0) {
+                alert('Please add at least one box to pack!');
+                return;
+            }
+
+            const containerWidth = parseFloat(document.getElementById('container-width').value);
+            const containerHeight = parseFloat(document.getElementById('container-height').value);
+            const containerDepth = parseFloat(document.getElementById('container-depth').value);
+            const containerWeight = parseFloat(document.getElementById('container-weight').value);
+
+            // Create packer
+            const packer = new Packer();
+            const bin = new Bin('Container', containerWidth, containerHeight, containerDepth, containerWeight);
+            packer.addBin(bin);
+
+            // Add items
+            boxes.forEach((box, index) => {
+                const item = new Item(
+                    `Box-${index + 1}`,
+                    box.width,
+                    box.height,
+                    box.depth,
+                    box.weight
+                );
+                packer.addItem(item);
+            });
+
+            // Run packing
+            packer.pack();
+
+            // Visualize
+            visualizePacking(bin, containerWidth, containerHeight, containerDepth);
+
+            // Update stats
+            updateStats(bin, containerWidth, containerHeight, containerDepth);
+        }
+
+        function visualizePacking(bin, containerWidth, containerHeight, containerDepth) {
+            // Clear previous visualization
+            while(scene.children.length > 0) {
+                scene.remove(scene.children[0]);
+            }
+
+            // Re-add lights and grid
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+            scene.add(ambientLight);
+
+            const directionalLight = new THREE.DirectionalLight(0xffffff, 0.6);
+            directionalLight.position.set(100, 100, 100);
+            scene.add(directionalLight);
+
+            const gridHelper = new THREE.GridHelper(Math.max(containerWidth, containerDepth) * 2, 50);
+            scene.add(gridHelper);
+
+            // Draw container wireframe
+            const containerGeometry = new THREE.BoxGeometry(containerWidth, containerHeight, containerDepth);
+            const containerEdges = new THREE.EdgesGeometry(containerGeometry);
+            const containerLine = new THREE.LineSegments(
+                containerEdges,
+                new THREE.LineBasicMaterial({ color: 0x000000, linewidth: 2 })
+            );
+            containerLine.position.set(containerWidth / 2, containerHeight / 2, containerDepth / 2);
+            scene.add(containerLine);
+
+            // Draw packed items
+            bin.items.forEach((item, index) => {
+                const dim = item.getDimension();
+                const geometry = new THREE.BoxGeometry(dim[0], dim[1], dim[2]);
+
+                const hue = (index * 137.5) % 360;
+                const color = new THREE.Color(`hsl(${hue}, 70%, 60%)`);
+
+                const material = new THREE.MeshPhongMaterial({
+                    color: color,
+                    transparent: true,
+                    opacity: 0.8
+                });
+
+                const mesh = new THREE.Mesh(geometry, material);
+
+                // Position: BP3D uses corner positioning, Three.js uses center
+                mesh.position.set(
+                    item.position[0] + dim[0] / 2,
+                    item.position[1] + dim[1] / 2,
+                    item.position[2] + dim[2] / 2
+                );
+
+                // Add edges
+                const edges = new THREE.EdgesGeometry(geometry);
+                const line = new THREE.LineSegments(
+                    edges,
+                    new THREE.LineBasicMaterial({ color: 0x000000 })
+                );
+                mesh.add(line);
+
+                scene.add(mesh);
+            });
+
+            // Adjust camera
+            const maxDim = Math.max(containerWidth, containerHeight, containerDepth);
+            camera.position.set(maxDim * 1.5, maxDim * 1.5, maxDim * 1.5);
+            camera.lookAt(containerWidth / 2, containerHeight / 2, containerDepth / 2);
+        }
+
+        function updateStats(bin, containerWidth, containerHeight, containerDepth) {
+            const stats = document.getElementById('stats');
+            stats.style.display = 'block';
+
+            const packedCount = bin.items.length;
+            const unpackedCount = bin.unfitted_items.length;
+
+            const packedVolume = bin.items.reduce((sum, item) => {
+                const dim = item.getDimension();
+                return sum + (dim[0] * dim[1] * dim[2]);
+            }, 0);
+
+            const containerVolume = containerWidth * containerHeight * containerDepth;
+            const volumeUtilization = ((packedVolume / containerVolume) * 100).toFixed(2);
+
+            const weightUsed = bin.getTotalWeight().toFixed(2);
+
+            document.getElementById('packed-count').textContent = packedCount;
+            document.getElementById('unpacked-count').textContent = unpackedCount;
+            document.getElementById('volume-util').textContent = volumeUtilization + '%';
+            document.getElementById('weight-used').textContent = weightUsed + ' kg';
+        }
+
+        // Initialize on load
+        window.addEventListener('load', () => {
+            initThreeJS();
+            updateBoxList();
+        });
+
+        // Handle window resize
+        window.addEventListener('resize', () => {
+            const container = document.getElementById('canvas-container');
+            camera.aspect = container.clientWidth / container.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(container.clientWidth, container.clientHeight);
+        });
+    </script>
+</body>
+</html>
